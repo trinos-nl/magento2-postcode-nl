@@ -14,6 +14,14 @@ class PostcodeNL
     ) {
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->scopeConfig->isSetFlag(
+            'postcodenl_api/general/enabled',
+            ScopeInterface::SCOPE_STORE
+        );
+    }
+
     public function getApiKey()
     {
         return $this->scopeConfig->getValue(

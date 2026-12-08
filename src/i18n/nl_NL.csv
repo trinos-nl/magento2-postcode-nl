@@ -6,3 +6,4 @@
 "Specified postcode is too short.","De opgegeven postcode is te kort."
 "Specified postcode is too long.","De opgegeven postcode is te lang."
 "Postcode does not use format `1234AB`.","De postcode is niet in het formaat `1234AB`."
+"Could not connect to the address validation service. Please enter your address manually.","Er kon geen verbinding worden gemaakt met de adresvalidatieservice. Vul uw adres handmatig in."

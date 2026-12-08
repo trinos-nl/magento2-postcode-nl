@@ -3,6 +3,7 @@
 namespace Trinos\PostcodeNL\Model;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
 use Magento\Framework\App\CacheInterface;
 use Trinos\PostcodeNL\Api\PostcodeManagementInterface;
@@ -52,21 +53,32 @@ class PostcodeManagement implements PostcodeManagementInterface
             $response = $client->request('GET', "/nl/v1/addresses/postcode/$urlEncPostcode/$urlEncHousenumber/$urlEncHousenumberAdd", [
                 'auth' => [$apiKey, $apiSecret],
             ]);
-        } catch (GuzzleException $e) {
+        } catch (BadResponseException $e) {
             $response = json_decode($e->getResponse()->getBody()->getContents(), true);
-            if (isset($response['exception'])) {
-                $response['exception'] = __($response['exception']);
+            if (!is_array($response)) {
+                $response = [];
             }
+            $response['exception'] = isset($response['exception'])
+                ? (string)__($response['exception'])
+                : $this->getConnectionErrorMessage();
             $content = json_encode($response);
             $this->cache->save($content, $cacheKey, [], 60);
 
             return $content;
+        } catch (GuzzleException $e) {
+            // Connection errors and timeouts have no response; not cached so a retry can succeed.
+            return json_encode(['exception' => $this->getConnectionErrorMessage()]);
         }
 
         $content = $response->getBody()->getContents();
         $this->cache->save($content, $cacheKey, [], 86400);
 
         return $content;
+    }
+
+    private function getConnectionErrorMessage(): string
+    {
+        return (string)__('Could not connect to the address validation service. Please enter your address manually.');
     }
 
     private function getCacheKey(string $postcode, string|int $housenumber, string $housenumberAddition = ''): string

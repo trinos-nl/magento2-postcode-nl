@@ -2,7 +2,6 @@
 
 namespace Trinos\PostcodeNL\Model\Form\EntityFormModifier;
 
-use Hyva\Checkout\Magewire\Checkout\AddressView\AbstractMagewireAddressForm;
 use Hyva\Checkout\Magewire\Checkout\AddressView\MagewireAddressFormInterface;
 use Hyva\Checkout\Model\Form\EntityFormInterface;
 use Hyva\Checkout\Model\Form\EntityFormModifierInterface;
@@ -12,6 +11,11 @@ use Trinos\PostcodeNL\Model\PostcodeManagement;
 class WithPostcodecheckModifier implements EntityFormModifierInterface
 {
     private const KEY_MANUAL_MODE = 'postcodenl_manual_mode';
+
+    /**
+     * Only exists in Magewire 3, which Hyvä Checkout 3 is built on.
+     */
+    private const MAGEWIRE_3_CLASS = 'Magewirephp\\Magewire\\MagewireServiceProvider';
 
     public function __construct(
         protected PostcodeManagement $postcodeManagement,
@@ -47,6 +51,12 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             'removeAutoSave',
             'form:build:magewire',
             [$this, 'removeAutoSave']
+        );
+
+        $form->registerModificationListener(
+            'postcodenlCommitOnChange',
+            'form:build:magewire',
+            [$this, 'commitOnChange']
         );
 
         return $form;
@@ -140,12 +150,50 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             $street->disable();
             $city->disable();
         }
+    }
+
+    /**
+     * Send the postcode check fields to the server as soon as they change, so the postcode check runs.
+     *
+     * The component is untyped on purpose: Hyvä Checkout 1.x passes an AbstractMagewireAddressForm, while
+     * Hyvä Checkout 3 passes an AbstractAddressForm.
+     */
+    public function commitOnChange(EntityFormInterface $form, ?object $component = null): void
+    {
+        if ($form->getField(AddressInterface::KEY_COUNTRY_ID)?->getValue() !== 'NL') {
+            return;
+        }
+
+        $manualMode = $form->getField(self::KEY_MANUAL_MODE);
+        $postcode = $form->getField(AddressInterface::KEY_POSTCODE);
+        $street = $form->getField(AddressInterface::KEY_STREET);
+        $housenumber = $street?->getRelatives()[1] ?? null;
+        $addition = $street?->getRelatives()[2] ?? null;
+        $expression = $this->getCommitExpression($component);
 
         foreach ([$postcode, $housenumber, $addition, $manualMode] as $field) {
             if ($field) {
-                $field->setAttribute('@change.capture', '$wire.store');
+                $field->setAttribute('@change.capture', $expression);
             }
         }
+    }
+
+    /**
+     * Magewire 3 (Hyvä Checkout 3) has no store() method on the address form; it sends the deferred
+     * wire:model updates with $commit(). On Magewire 1 (Hyvä Checkout 1.x) the address form saves through
+     * store(), other components send their deferred updates with $refresh().
+     */
+    private function getCommitExpression(?object $component): string
+    {
+        if (class_exists(self::MAGEWIRE_3_CLASS)) {
+            return '$wire.$commit()';
+        }
+
+        if ($component === null || $component instanceof MagewireAddressFormInterface) {
+            return '$wire.store';
+        }
+
+        return '$wire.$refresh()';
     }
 
     public function removeAutoSave(EntityFormInterface $form): void
@@ -163,7 +211,11 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         }
     }
 
-    public function postcodeCheck(EntityFormInterface $form, MagewireAddressFormInterface $formComponent): void
+    /**
+     * The component is untyped on purpose: Hyvä Checkout 3 passes an AbstractAddressForm, which does not
+     * implement MagewireAddressFormInterface.
+     */
+    public function postcodeCheck(EntityFormInterface $form, ?object $formComponent = null): void
     {
         $manualMode = $form->getField(self::KEY_MANUAL_MODE);
         if ($manualMode && $manualMode->getValue()) {

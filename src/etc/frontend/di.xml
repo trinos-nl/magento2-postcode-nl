@@ -19,6 +19,11 @@
     <type name="Hyva\Checkout\Model\Form\EntityForm\EavAttributeShippingAddressForm">
         <arguments>
             <argument name="entityFormModifiers" xsi:type="array">
+                <!--
+                    PostNL_HyvaCheckout replaces the postcode, street and house number fields with its own
+                    postcode check. Disable it, so the Postcode.nl check and the regular street fields are used.
+                -->
+                <item name="postnl_form_changes" xsi:type="null"/>
                 <item name="with_postcodecheck" sortOrder="501" xsi:type="object">
                     \Trinos\PostcodeNL\Model\Form\EntityFormModifier\WithPostcodecheckModifier
                 </item>

@@ -3,6 +3,8 @@
     <module name="Trinos_PostcodeNL" setup_version="1.0.1">
         <sequence>
             <module name="Hyva_Checkout"/>
+            <!-- Soft dependency: load after PostNL_HyvaCheckout (if installed) so our DI overrides apply. -->
+            <module name="PostNL_HyvaCheckout"/>
         </sequence>
     </module>
 </config>

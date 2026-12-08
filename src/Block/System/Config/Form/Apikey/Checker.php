@@ -35,7 +35,15 @@ class Checker extends Field
 
     public function getAjaxUrl()
     {
-        return $this->getUrl('trinos_postcode/system_config/apicheck');
+        $params = [];
+        foreach (['website', 'store'] as $scopeParam) {
+            $scopeId = $this->getRequest()->getParam($scopeParam);
+            if ($scopeId !== null && $scopeId !== '') {
+                $params[$scopeParam] = (int)$scopeId;
+            }
+        }
+
+        return $this->getUrl('trinos_postcode/system_config/apicheck', $params);
     }
 
     public function getButtonHtml()

@@ -15,7 +15,7 @@ use Trinos\PostcodeNL\Block\System\Config\Form\Apikey\Checker;
         const apisecret = document.querySelector('#postcodenl_api_general_api_secret').value;
 
         // make above call using fetch
-        const response = await fetch(`<?= $block->getAjaxUrl() ?>?apikey=${encodeURIComponent(apikey)}&apisecret=${encodeURIComponent(apisecret)}`, {
+        const response = await fetch(`<?= $escaper->escapeJs($block->getAjaxUrl()) ?>?apikey=${encodeURIComponent(apikey)}&apisecret=${encodeURIComponent(apisecret)}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',

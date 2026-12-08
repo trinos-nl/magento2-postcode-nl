@@ -4,9 +4,12 @@ namespace Trinos\PostcodeNL\Controller\Adminhtml\System\Config;
 
 use GuzzleHttp\Client;
 use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\ResultFactory;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Store\Model\ScopeInterface;
+use Trinos\PostcodeNL\Model\Config\PostcodeNL as PostcodeNLConfig;
 
 class Apicheck implements HttpGetActionInterface
 {
@@ -15,6 +18,7 @@ class Apicheck implements HttpGetActionInterface
     public function __construct(
         protected RequestInterface $request,
         protected ResultFactory    $resultFactory,
+        private readonly PostcodeNLConfig $postcodeNLConfig,
     ) {
     }
 
@@ -26,7 +30,12 @@ class Apicheck implements HttpGetActionInterface
     public function execute(): ResultInterface
     {
         $apiKey = $this->request->getParam('apikey');
-        $apiSecret = $this->request->getParam('apisecret');
+        $apiSecret = (string)$this->request->getParam('apisecret');
+
+        // The obscured secret field shows asterisks for a saved secret: check the stored secret in that case.
+        if (preg_match('/^\*+$/', $apiSecret) === 1) {
+            $apiSecret = $this->getStoredApiSecret();
+        }
 
         $result = $this->resultFactory->create(ResultFactory::TYPE_JSON);
 
@@ -51,6 +60,24 @@ class Apicheck implements HttpGetActionInterface
             'success' => true,
             'message' => __('The API key and secret are valid'),
         ]);
+    }
+
+    /**
+     * Returns the stored, decrypted API secret for the config scope the check was started from.
+     */
+    private function getStoredApiSecret(): string
+    {
+        $storeId = $this->request->getParam('store');
+        if ($storeId !== null && $storeId !== '') {
+            return $this->postcodeNLConfig->getApiSecret(ScopeInterface::SCOPE_STORE, (int)$storeId);
+        }
+
+        $websiteId = $this->request->getParam('website');
+        if ($websiteId !== null && $websiteId !== '') {
+            return $this->postcodeNLConfig->getApiSecret(ScopeInterface::SCOPE_WEBSITE, (int)$websiteId);
+        }
+
+        return $this->postcodeNLConfig->getApiSecret(ScopeConfigInterface::SCOPE_TYPE_DEFAULT);
     }
 
     private function getAccountInfo(string $apiKey, string $apiSecret): string

@@ -3,6 +3,8 @@
 namespace Trinos\PostcodeNL\Controller\Adminhtml\System\Config;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\GuzzleException;
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpGetActionInterface;
@@ -48,8 +50,21 @@ class Apicheck extends Action implements HttpGetActionInterface
             ]);
         }
 
-        $accountInfo = $this->getAccountInfo($apiKey, $apiSecret);
-        $accountInfo = json_decode($accountInfo, true);
+        try {
+            $accountInfo = json_decode($this->getAccountInfo($apiKey, $apiSecret), true);
+        } catch (ClientException $e) {
+            return $result->setData([
+                'success' => false,
+                'message' => in_array($e->getResponse()->getStatusCode(), [401, 403], true)
+                    ? __('The API key and secret are not valid')
+                    : __('The API key and secret could not be checked'),
+            ]);
+        } catch (GuzzleException) {
+            return $result->setData([
+                'success' => false,
+                'message' => __('Could not connect to the Postcode.nl API'),
+            ]);
+        }
 
         if (isset($accountInfo['hasAccess']) && !$accountInfo['hasAccess']) {
             return $result->setData([

@@ -9,9 +9,6 @@ use Magento\Framework\Setup\ModuleDataSetupInterface;
 use Magento\Framework\Setup\Patch\DataPatchInterface;
 use Trinos\PostcodeNL\Model\Config\PostcodeNL as PostcodeNLConfig;
 
-/**
- * Encrypts API secrets that were stored in plain text in core_config_data, for all scopes.
- */
 class EncryptApiSecret implements DataPatchInterface
 {
     public function __construct(
@@ -48,11 +45,6 @@ class EncryptApiSecret implements DataPatchInterface
         return $this;
     }
 
-    /**
-     * A value in Magento's encrypted format ("<keyVersion>:<cryptVersion>:...") is never encrypted again, even when
-     * it cannot be decrypted with the current key, so a secret is never encrypted twice. Plain Postcode.nl secrets
-     * never have this format.
-     */
     private function isAlreadyEncrypted(string $value): bool
     {
         return $this->config->isEncrypted($value);

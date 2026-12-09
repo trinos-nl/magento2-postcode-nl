@@ -14,10 +14,6 @@ class PostcodeNL
     public const XML_PATH_API_KEY_IS_VALID = 'postcodenl_api/general/api_key_is_valid';
     public const XML_PATH_API_SECRET = 'postcodenl_api/general/api_secret';
 
-    /**
-     * Format of a value encrypted by Magento's encryptor:
-     * "<keyVersion>:<cryptVersion>:<data>" or "<keyVersion>:<cryptVersion>:<iv>:<data>".
-     */
     private const ENCRYPTED_VALUE_PATTERN = '/^\d+:\d+:(?:[^:\s]*:)?[A-Za-z0-9+\/=]+$/';
 
     public function __construct(
@@ -50,12 +46,6 @@ class PostcodeNL
         );
     }
 
-    /**
-     * Returns the decrypted API secret.
-     *
-     * A secret that is not stored encrypted (e.g. set in env.php or saved before encryption was introduced)
-     * is returned as is.
-     */
     public function getApiSecret(
         string $scopeType = ScopeInterface::SCOPE_WEBSITE,
         int|string|null $scopeCode = null
@@ -65,9 +55,6 @@ class PostcodeNL
         return $this->decryptValue($secret);
     }
 
-    /**
-     * Check whether a value looks like a value encrypted by Magento's encryptor.
-     */
     public function isEncrypted(string $value): bool
     {
         return preg_match(self::ENCRYPTED_VALUE_PATTERN, trim($value)) === 1;

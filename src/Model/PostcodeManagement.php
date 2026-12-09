@@ -66,7 +66,6 @@ class PostcodeManagement implements PostcodeManagementInterface
 
             return $content;
         } catch (GuzzleException $e) {
-            // Connection errors and timeouts have no response; not cached so a retry can succeed.
             return json_encode(['exception' => $this->getConnectionErrorMessage()]);
         }
 

@@ -6,3 +6,7 @@
 "Specified postcode is too short.","De opgegeven postcode is te kort."
 "Specified postcode is too long.","De opgegeven postcode is te lang."
 "Postcode does not use format `1234AB`.","De postcode is niet in het formaat `1234AB`."
+"Could not connect to the address validation service. Please enter your address manually.","Er kon geen verbinding worden gemaakt met de adresvalidatieservice. Vul uw adres handmatig in."
+"The API key and secret are not valid","De API key en secret zijn niet geldig"
+"The API key and secret could not be checked","De API key en secret konden niet worden gecontroleerd"
+"Could not connect to the Postcode.nl API","Er kon geen verbinding worden gemaakt met de Postcode.nl API"

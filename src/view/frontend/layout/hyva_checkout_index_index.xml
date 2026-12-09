@@ -8,6 +8,7 @@
         <!-- Path: Module_Name::page/js/api/v1/validation/logic-code-description.phtml -->
         <referenceContainer name="hyva.checkout.init-validation.after">
             <block name="postcode.validate.js"
+                   ifconfig="postcodenl_api/general/enabled"
                    template="Trinos_PostcodeNL::page/js/api/v1/validation/postcode-validation.phtml"/>
         </referenceContainer>
     </body>

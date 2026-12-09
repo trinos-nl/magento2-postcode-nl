@@ -2,7 +2,6 @@
 
 namespace Trinos\PostcodeNL\Model\Form\EntityFormModifier;
 
-use Hyva\Checkout\Magewire\Checkout\AddressView\AbstractMagewireAddressForm;
 use Hyva\Checkout\Magewire\Checkout\AddressView\MagewireAddressFormInterface;
 use Hyva\Checkout\Model\Form\EntityFieldInterface;
 use Hyva\Checkout\Model\Form\EntityFormInterface;
@@ -14,6 +13,8 @@ use Trinos\PostcodeNL\Model\PostcodeManagement;
 class WithPostcodecheckModifier implements EntityFormModifierInterface
 {
     private const KEY_MANUAL_MODE = 'postcodenl_manual_mode';
+
+    private const MAGEWIRE_3_CLASS = 'Magewirephp\\Magewire\\MagewireServiceProvider';
 
     public function __construct(
         protected PostcodeManagement $postcodeManagement,
@@ -54,6 +55,12 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             'removeAutoSave',
             'form:build:magewire',
             [$this, 'removeAutoSave']
+        );
+
+        $form->registerModificationListener(
+            'postcodenlCommitOnChange',
+            'form:build:magewire',
+            [$this, 'commitOnChange']
         );
 
         return $form;
@@ -151,12 +158,39 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             $street->disable();
             $city->disable();
         }
+    }
+
+    public function commitOnChange(EntityFormInterface $form, ?object $component = null): void
+    {
+        if ($form->getField(AddressInterface::KEY_COUNTRY_ID)?->getValue() !== 'NL') {
+            return;
+        }
+
+        $manualMode = $form->getField(self::KEY_MANUAL_MODE);
+        $postcode = $form->getField(AddressInterface::KEY_POSTCODE);
+        $street = $form->getField(AddressInterface::KEY_STREET);
+        $housenumber = $street?->getRelatives()[1] ?? null;
+        $addition = $street?->getRelatives()[2] ?? null;
+        $expression = $this->getCommitExpression($component);
 
         foreach ([$postcode, $housenumber, $addition, $manualMode] as $field) {
             if ($field) {
-                $field->setAttribute('@change.capture', '$wire.store');
+                $field->setAttribute('@change.capture', $expression);
             }
         }
+    }
+
+    private function getCommitExpression(?object $component): string
+    {
+        if (class_exists(self::MAGEWIRE_3_CLASS)) {
+            return '$wire.$commit()';
+        }
+
+        if ($component === null || $component instanceof MagewireAddressFormInterface) {
+            return '$wire.store';
+        }
+
+        return '$wire.$refresh()';
     }
 
     public function removeAutoSave(EntityFormInterface $form): void
@@ -174,7 +208,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         }
     }
 
-    public function postcodeCheck(EntityFormInterface $form, MagewireAddressFormInterface $formComponent): void
+    public function postcodeCheck(EntityFormInterface $form, ?object $formComponent = null): void
     {
         $manualMode = $form->getField(self::KEY_MANUAL_MODE);
         if ($manualMode && $manualMode->getValue()) {

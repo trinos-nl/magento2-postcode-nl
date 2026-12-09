@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var ViewModelRegistry $viewModels */
+
+$hyvaCsp = $viewModels->require(HyvaCsp::class);
+?>
+<script>
+    'use strict';
+    (() => {
+        if (! window.hyva || ! hyva.formValidation) {
+            return;
+        }
+
+        const hasValue = element => ['checkbox', 'radio'].includes(element.type)
+            ? Array.from(element.form.elements).some(el => el.name === element.name && el.checked)
+            : element.value !== '';
+
+        hyva.formValidation = new Proxy(hyva.formValidation, {
+            apply(target, thisArg, args) {
+                const context = target.apply(thisArg, args);
+                const onChange = context.onChange;
+
+                context.onChange = function (event) {
+                    const el = event && event.target;
+
+                    if (event instanceof Event
+                        || ! el
+                        || ! el.form
+                        || ! el.form.querySelector('[name="postcodenl_manual_mode"]')
+                        || hasValue(el)
+                        || this.fields[el.name]?.state.valid === false
+                    ) {
+                        return onChange.apply(this, arguments);
+                    }
+
+                    delete this.fields[el.name];
+                    this.setupField(el);
+                };
+
+                return context;
+            }
+        });
+    })();
+</script>
+<?php $hyvaCsp->registerInlineScript(); ?>

@@ -10,6 +10,9 @@
             <block name="postcode.validate.js"
                    ifconfig="postcodenl_api/general/enabled"
                    template="Trinos_PostcodeNL::page/js/api/v1/validation/postcode-validation.phtml"/>
+            <block name="postcode.manual-mode-validation.js"
+                   ifconfig="postcodenl_api/general/enabled"
+                   template="Trinos_PostcodeNL::page/js/api/v1/validation/manual-mode-validation.phtml"/>
         </referenceContainer>
     </body>
 </page>

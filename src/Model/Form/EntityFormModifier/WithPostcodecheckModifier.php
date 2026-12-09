@@ -103,7 +103,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             $addition?->getValue() ?? '',
         ), true);
 
-        if (!$response) {
+        if (!$response || !is_array($response)) {
             return null;
         }
 
@@ -113,7 +113,10 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             return $response;
         }
 
-        if (count($response['houseNumberAdditions']) > 1) {
+        if (isset($response['houseNumberAdditions'])
+            && is_array($response['houseNumberAdditions'])
+            && count($response['houseNumberAdditions']) > 1
+        ) {
             // The option key should be the same as the label.
             $options = array_combine($response['houseNumberAdditions'], $response['houseNumberAdditions']);
             $addition?->setOptions($options);
@@ -191,11 +194,11 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             return;
         }
 
-        $postcode->setValue($response['postcode']);
-        $street->setValue($response['street']);
-        $city->setValue($response['city']);
-        $housenumber?->setValue($response['houseNumber']);
-        $addition?->setValue($response['houseNumberAddition']);
+        $postcode->setValue($response['postcode'] ?? $postcode->getValue());
+        $street->setValue($response['street'] ?? '');
+        $city->setValue($response['city'] ?? '');
+        $housenumber?->setValue($response['houseNumber'] ?? $housenumber->getValue());
+        $addition?->setValue($response['houseNumberAddition'] ?? null);
     }
 
     public function explodeStreetRows(EntityFormInterface $form): void

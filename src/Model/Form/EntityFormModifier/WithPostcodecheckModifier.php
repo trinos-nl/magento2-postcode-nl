@@ -8,6 +8,7 @@ use Hyva\Checkout\Model\Form\EntityFieldInterface;
 use Hyva\Checkout\Model\Form\EntityFormInterface;
 use Hyva\Checkout\Model\Form\EntityFormModifierInterface;
 use Magento\Quote\Api\Data\AddressInterface;
+use Trinos\PostcodeNL\Model\Config\PostcodeNL as PostcodeNLConfig;
 use Trinos\PostcodeNL\Model\PostcodeManagement;
 
 class WithPostcodecheckModifier implements EntityFormModifierInterface
@@ -16,6 +17,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
 
     public function __construct(
         protected PostcodeManagement $postcodeManagement,
+        protected PostcodeNLConfig $postcodeNLConfig,
     ) {
     }
 
@@ -31,6 +33,10 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             'form:build',
             [$this, 'initPostcodeCheckFields']
         );
+
+        if (!$this->postcodeNLConfig->isEnabled()) {
+            return $form;
+        }
 
         $form->registerModificationListener(
             'manualModeUpdated',
@@ -65,7 +71,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         $houseNumber?->setAttribute('autocomplete', 'address-line2');
         $addition?->setAttribute('autocomplete', 'address-line3');
 
-        if ($country !== 'NL') {
+        if ($country !== 'NL' || !$this->postcodeNLConfig->isEnabled()) {
             if ($manualMode) {
                 $form->removeField($manualMode);
             }

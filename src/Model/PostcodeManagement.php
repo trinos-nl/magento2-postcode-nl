@@ -31,6 +31,10 @@ class PostcodeManagement implements PostcodeManagementInterface
      */
     public function getPostcodeInformation(string $postcode, string|int $housenumber, string $housenumberAddition = ''): string
     {
+        if (!$this->postcodeNLConfig->isEnabled()) {
+            return json_encode(['exception' => (string) __('Postcode check is disabled.')]);
+        }
+
         $cacheKey = $this->getCacheKey($postcode, $housenumber, $housenumberAddition);
         $content = $this->cache->load($cacheKey);
         if ($content) {

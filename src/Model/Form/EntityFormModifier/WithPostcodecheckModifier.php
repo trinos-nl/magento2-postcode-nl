@@ -4,9 +4,11 @@ namespace Trinos\PostcodeNL\Model\Form\EntityFormModifier;
 
 use Hyva\Checkout\Magewire\Checkout\AddressView\AbstractMagewireAddressForm;
 use Hyva\Checkout\Magewire\Checkout\AddressView\MagewireAddressFormInterface;
+use Hyva\Checkout\Model\Form\EntityFieldInterface;
 use Hyva\Checkout\Model\Form\EntityFormInterface;
 use Hyva\Checkout\Model\Form\EntityFormModifierInterface;
 use Magento\Quote\Api\Data\AddressInterface;
+use Trinos\PostcodeNL\Model\Config\PostcodeNL as PostcodeNLConfig;
 use Trinos\PostcodeNL\Model\PostcodeManagement;
 
 class WithPostcodecheckModifier implements EntityFormModifierInterface
@@ -15,6 +17,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
 
     public function __construct(
         protected PostcodeManagement $postcodeManagement,
+        protected PostcodeNLConfig $postcodeNLConfig,
     ) {
     }
 
@@ -30,6 +33,10 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             'form:build',
             [$this, 'initPostcodeCheckFields']
         );
+
+        if (!$this->postcodeNLConfig->isEnabled()) {
+            return $form;
+        }
 
         $form->registerModificationListener(
             'manualModeUpdated',
@@ -64,7 +71,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         $houseNumber?->setAttribute('autocomplete', 'address-line2');
         $addition?->setAttribute('autocomplete', 'address-line3');
 
-        if ($country !== 'NL') {
+        if ($country !== 'NL' || !$this->postcodeNLConfig->isEnabled()) {
             if ($manualMode) {
                 $form->removeField($manualMode);
             }
@@ -102,7 +109,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             $addition?->getValue() ?? '',
         ), true);
 
-        if (!$response) {
+        if (!$response || !is_array($response)) {
             return null;
         }
 
@@ -112,10 +119,14 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             return $response;
         }
 
-        if (count($response['houseNumberAdditions']) > 1) {
+        if (isset($response['houseNumberAdditions'])
+            && is_array($response['houseNumberAdditions'])
+            && count($response['houseNumberAdditions']) > 1
+        ) {
             // The option key should be the same as the label.
             $options = array_combine($response['houseNumberAdditions'], $response['houseNumberAdditions']);
             $addition?->setOptions($options);
+            $addition?->setData(EntityFieldInterface::INPUT_ALIAS, 'select');
         }
 
         return $response;
@@ -189,11 +200,11 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             return;
         }
 
-        $postcode->setValue($response['postcode']);
-        $street->setValue($response['street']);
-        $city->setValue($response['city']);
-        $housenumber?->setValue($response['houseNumber']);
-        $addition?->setValue($response['houseNumberAddition']);
+        $postcode->setValue($response['postcode'] ?? $postcode->getValue());
+        $street->setValue($response['street'] ?? '');
+        $city->setValue($response['city'] ?? '');
+        $housenumber?->setValue($response['houseNumber'] ?? $housenumber->getValue());
+        $addition?->setValue($response['houseNumberAddition'] ?? null);
     }
 
     public function explodeStreetRows(EntityFormInterface $form): void
@@ -202,6 +213,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         foreach ($streetField->getRelatives() as $relative) {
             // Change id so the field can coexist with the original street field
             $relative->setData('id', "{$streetField->getName()}.{$relative->getPosition()}");
+            $relative->unsetData(EntityFieldInterface::INPUT_ALIAS);
             $form->addField($relative);
         }
     }

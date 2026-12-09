@@ -9,12 +9,6 @@ use Magento\Framework\View\Element\Template;
 /** @var Template $block */
 /** @var Escaper $escaper */
 
-/*
- * One street row. Every street row is added to the form as a field of its own, so this renders a single input
- * with the same markup as Hyvä Checkout's text field (label, required marker, icon, tooltip, hint and comment),
- * instead of Hyvä's street renderer, which renders all rows at once.
- */
-
 /** @var AbstractEntityField $element */
 $element = $block->getData('element');
 /** @var AbstractRenderer $renderer */

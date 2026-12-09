@@ -20,6 +20,7 @@
         <plugin name="trinos_postcodenl_sort_form_context_elements" type="Trinos\PostcodeNL\Plugin\SortFormContextElements"/>
         <arguments>
             <argument name="entityFormModifiers" xsi:type="array">
+                <item name="postnl_form_changes" xsi:type="null"/>
                 <item name="with_postcodecheck" sortOrder="501" xsi:type="object">
                     \Trinos\PostcodeNL\Model\Form\EntityFormModifier\WithPostcodecheckModifier
                 </item>

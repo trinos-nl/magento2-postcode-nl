@@ -36,3 +36,12 @@ Our recommendation is to set this fields to the following order and configuratio
 | postcodenl_manual_mode | Yes     | No       | 100%   |
 | street.0               | Yes     | Yes      | 100%   |
 | city                   | Yes     | Yes      | 100%   |
+
+## Compatibility
+
+### PostNL Hyvä Checkout (`postnl/module-hyva-checkout`)
+
+The PostNL Hyvä Checkout module replaces the postcode, street and house number fields of the shipping address
+form with its own postcode check. When both modules are installed, this module disables the PostNL address form
+modifier (`postnl_form_changes`), so the Postcode.nl check and the regular `street.*` fields are used instead.
+The PostNL delivery options keep working as usual.

@@ -11,9 +11,6 @@ use Magento\Framework\Controller\ResultInterface;
 
 class Apicheck extends Action implements HttpGetActionInterface
 {
-    /**
-     * Authorization level of a basic admin session
-     */
     public const ADMIN_RESOURCE = 'Trinos_PostcodeNL::config_trinos_postcode';
 
     const API_URL = 'https://api.postcode.eu';

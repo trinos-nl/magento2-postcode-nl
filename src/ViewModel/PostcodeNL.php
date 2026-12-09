@@ -15,11 +15,11 @@ class PostcodeNL implements ArgumentInterface
 
     public function getApiKey(): string
     {
-        return $this->postcodeNLConfig->getApiKey() ?? '';
+        return $this->postcodeNLConfig->getApiKey();
     }
 
     public function getApiSecret(): string
     {
-        return $this->postcodeNLConfig->getApiKey() ?? '';
+        return $this->postcodeNLConfig->getApiSecret();
     }
 }

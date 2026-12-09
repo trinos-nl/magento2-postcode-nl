@@ -34,7 +34,6 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             [$this, 'initPostcodeCheckFields']
         );
 
-        // When disabled, only remove the manual mode field and keep the address fields editable.
         if (!$this->postcodeNLConfig->isEnabled()) {
             return $form;
         }

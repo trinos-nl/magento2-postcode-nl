@@ -4,6 +4,7 @@ namespace Trinos\PostcodeNL\Model\Form\EntityFormModifier;
 
 use Hyva\Checkout\Magewire\Checkout\AddressView\AbstractMagewireAddressForm;
 use Hyva\Checkout\Magewire\Checkout\AddressView\MagewireAddressFormInterface;
+use Hyva\Checkout\Model\Form\EntityFieldInterface;
 use Hyva\Checkout\Model\Form\EntityFormInterface;
 use Hyva\Checkout\Model\Form\EntityFormModifierInterface;
 use Magento\Quote\Api\Data\AddressInterface;
@@ -119,6 +120,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
             // The option key should be the same as the label.
             $options = array_combine($response['houseNumberAdditions'], $response['houseNumberAdditions']);
             $addition?->setOptions($options);
+            $addition?->setData(EntityFieldInterface::INPUT_ALIAS, 'select');
         }
 
         return $response;
@@ -205,6 +207,7 @@ class WithPostcodecheckModifier implements EntityFormModifierInterface
         foreach ($streetField->getRelatives() as $relative) {
             // Change id so the field can coexist with the original street field
             $relative->setData('id', "{$streetField->getName()}.{$relative->getPosition()}");
+            $relative->unsetData(EntityFieldInterface::INPUT_ALIAS);
             $form->addField($relative);
         }
     }

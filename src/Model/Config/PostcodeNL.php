@@ -30,24 +30,26 @@ class PostcodeNL
         );
     }
 
-    public function getApiKey()
+    public function getApiKey(int|string|null $storeId = null): string
     {
-        return $this->scopeConfig->getValue(
+        return (string)$this->scopeConfig->getValue(
             self::XML_PATH_API_KEY,
-            ScopeInterface::SCOPE_WEBSITE
+            ScopeInterface::SCOPE_STORE,
+            $storeId
         );
     }
 
-    public function isValidApiKey()
+    public function isValidApiKey(int|string|null $storeId = null): string
     {
-        return $this->scopeConfig->getValue(
+        return (string)$this->scopeConfig->getValue(
             self::XML_PATH_API_KEY_IS_VALID,
-            ScopeInterface::SCOPE_WEBSITE
+            ScopeInterface::SCOPE_STORE,
+            $storeId
         );
     }
 
     public function getApiSecret(
-        string $scopeType = ScopeInterface::SCOPE_WEBSITE,
+        string $scopeType = ScopeInterface::SCOPE_STORE,
         int|string|null $scopeCode = null
     ): string {
         $secret = trim((string)$this->scopeConfig->getValue(self::XML_PATH_API_SECRET, $scopeType, $scopeCode));
